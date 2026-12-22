@@ -43,6 +43,9 @@ jobs:
           fetch_glb "i6qxdomxi0" "ECLIPSE/assets/weapons/realistic_longsword.glb"
           fetch_glb "dpu20123ja" "ECLIPSE/assets/props/wall_torch.glb"
           fetch_glb "bg43spfi4r" "ECLIPSE/assets/props/stone_fireplace.glb"
+          echo "Downloading same-rig CC0 walk/run animation source"
+          curl --fail --location --silent --show-error "https://vibeassets.io/download/zpepqtthci?combined=1" -o ECLIPSE/assets/characters/knight_motion_source.glb
+          test "$(head -c 4 ECLIPSE/assets/characters/knight_motion_source.glb)" = "glTF"
 
       - name: Download Poly Haven modular stone fort (1K glTF)
         shell: bash
