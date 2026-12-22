@@ -266,4 +266,5 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  importedHeroRoot.position.y=moving?Math.sin(elapsed*10)*.025:Math.sin(elapsed*1.8)*.008;
  renderer.render(scene,camera)}
 animate();
+window.__ECLIPSE_BOOTED__=true;
 setTimeout(()=>document.querySelector('#loading').classList.add('hide'),900);
