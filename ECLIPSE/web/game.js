@@ -40,11 +40,13 @@ function cylinder(parent,rt,rb,h,x,y,z,material,seg=8){const m=new THREE.Mesh(ne
 const castleDiffuse=textureLoader.load('./assets/textures/castle_wall/castle_wall_diff.jpg');
 castleDiffuse.colorSpace=THREE.SRGBColorSpace;castleDiffuse.wrapS=castleDiffuse.wrapT=THREE.RepeatWrapping;castleDiffuse.repeat.set(2.4,2.4);
 const castleNormal=textureLoader.load('./assets/textures/castle_wall/castle_wall_nor_gl.jpg');
+const castleRough=textureLoader.load('./assets/textures/castle_wall/castle_wall_rough.jpg');
 castleNormal.wrapS=castleNormal.wrapT=THREE.RepeatWrapping;castleNormal.repeat.set(2.4,2.4);
-stone.map=castleDiffuse;stone.normalMap=castleNormal;stone.normalScale.set(.55,.55);stone.needsUpdate=true;
+stone.map=castleDiffuse;stone.normalMap=castleNormal;stone.roughnessMap=castleRough;stone.normalScale.set(.55,.55);stone.needsUpdate=true;
 const groundDiffuse=textureLoader.load('./assets/textures/ground/rock_ground_diff.jpg');
 groundDiffuse.colorSpace=THREE.SRGBColorSpace;groundDiffuse.wrapS=groundDiffuse.wrapT=THREE.RepeatWrapping;groundDiffuse.repeat.set(9,9);
 const groundNormal=textureLoader.load('./assets/textures/ground/rock_ground_nor_gl.jpg');
+const groundRough=textureLoader.load('./assets/textures/ground/rock_ground_rough.jpg');
 groundNormal.wrapS=groundNormal.wrapT=THREE.RepeatWrapping;groundNormal.repeat.set(9,9);
 const terrainGeo=new THREE.PlaneGeometry(60,60,48,48);
 const terrainPos=terrainGeo.attributes.position;
@@ -54,7 +56,7 @@ for(let i=0;i<terrainPos.count;i++){
  terrainPos.setZ(i,Math.sin(x*.31)*Math.cos(z*.27)*.11+Math.sin((x+z)*.52)*.035+rise);
 }
 terrainGeo.computeVertexNormals();terrainGeo.rotateX(-Math.PI/2);
-const ground=new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({map:groundDiffuse,normalMap:groundNormal,normalScale:new THREE.Vector2(.48,.48),roughness:1}));
+const ground=new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({map:groundDiffuse,normalMap:groundNormal,roughnessMap:groundRough,normalScale:new THREE.Vector2(.48,.48),roughness:1}));
 ground.receiveShadow=true;scene.add(ground);
 
 function wallPanel(x,y,z,w,h,d){const wall=box(scene,w,h,d,x,y,z,stone,false);wall.castShadow=true;return wall}
