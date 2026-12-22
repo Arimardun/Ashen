@@ -172,9 +172,19 @@ func _add_action_button(root: Control, caption: String, pos: Vector2, action: St
     button.size = Vector2(112, 72)
     button.add_theme_font_size_override("font_size", 19)
     button.modulate = Color(0.82, 0.72, 0.72, 0.88)
-    button.pressed.connect(func(): Input.action_press(action))
-    button.pressed.connect(func(): Input.action_release(action))
+    button.pressed.connect(_trigger_action.bind(action))
     root.add_child(button)
+
+func _trigger_action(action: String) -> void:
+    if not is_instance_valid(player):
+        return
+    match action:
+        "attack":
+            player.attack()
+        "magic":
+            player.cast_magic()
+        "interact":
+            player.status_changed.emit("The ruins whisper of an ancient bloodline.")
 
 func _on_health_changed(value: int) -> void:
     if is_instance_valid(health_label):
