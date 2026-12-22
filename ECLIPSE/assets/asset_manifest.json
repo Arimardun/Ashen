@@ -59,6 +59,20 @@
         "Walk",
         "Run"
       ]
+    },
+    {
+      "id": "polyhaven:castle_wall_slates",
+      "file": "ECLIPSE/assets/textures/castle_wall/*.jpg",
+      "role": "castle_architecture_material",
+      "license": "CC0-1.0",
+      "resolution": "1k"
+    },
+    {
+      "id": "polyhaven:rock_ground",
+      "file": "ECLIPSE/assets/textures/ground/*.jpg",
+      "role": "terrain_material",
+      "license": "CC0-1.0",
+      "resolution": "1k"
     }
   ]
 }
