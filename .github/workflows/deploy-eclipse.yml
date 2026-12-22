@@ -27,6 +27,8 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Validate browser module syntax
+        run: node --input-type=module --check < ECLIPSE/web/game.js
       - name: Prepare site
         run: |
           mkdir -p _site
