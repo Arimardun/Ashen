@@ -88,5 +88,12 @@
     "Poly Haven: Castle Wall Slates by Rob Tuytel (CC0 1.0)",
     "Poly Haven: Rock Ground by Rob Tuytel (CC0 1.0)",
     "vibeassets.io CC0 models and same-rig locomotion/combat clips"
-  ]
+  ],
+  "mobile_profile": {
+    "renderer": "Godot Mobile (Vulkan)",
+    "internal_3d_scale": 0.85,
+    "msaa": 2,
+    "directional_shadow_map": 2048,
+    "texture_target": "1K environment PBR maps"
+  }
 }
