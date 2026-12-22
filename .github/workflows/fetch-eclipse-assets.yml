@@ -77,6 +77,8 @@ jobs:
           gltf_files = list(base.glob("*.gltf"))
           if not gltf_files:
               raise RuntimeError("Poly Haven API did not return a glTF scene file")
+          import shutil
+          shutil.copy2(gltf_files[0], base / "fort.gltf")
           PY
 
       - name: Commit downloaded assets
