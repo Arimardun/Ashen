@@ -81,7 +81,7 @@ jobs:
           if not gltf_files:
               raise RuntimeError("Poly Haven API did not return a glTF scene file")
           import shutil
-          shutil.copy2(gltf_files[0], base / "fort.gltf")
+          if gltf_files[0] != base / "fort.gltf":\n    shutil.copy2(gltf_files[0], base / "fort.gltf")
           PY
 
       - name: Download 1K CC0 castle and ground texture maps
@@ -101,7 +101,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ECLIPSE/assets/characters/*.glb ECLIPSE/assets/weapons/*.glb ECLIPSE/assets/props/*.glb ECLIPSE/assets/environment/ ECLIPSE/assets/textures/
+          git add ECLIPSE/assets/characters/*.glb ECLIPSE/assets/weapons/*.glb ECLIPSE/assets/props/*.glb ECLIPSE/assets/environment/ ECLIPSE/assets/textures/ ECLIPSE/assets/textures/
           if git diff --cached --quiet; then
             echo "Assets already up to date."
             exit 0
