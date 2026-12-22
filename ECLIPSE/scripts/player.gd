@@ -99,6 +99,7 @@ func _setup_knight_animations(knight: Node3D) -> void:
 
     if not idle_animation.is_empty():
         _play_animation(idle_animation, 0.2)
+    print("ECLIPSE hero clips: ", animation_player.get_animation_list(), " | idle=", idle_animation, " walk=", walk_animation, " run=", run_animation, " attack=", attack_animation)
 
 func _copy_animation_source(path: String, library_name: String) -> void:
     if not ResourceLoader.exists(path):
