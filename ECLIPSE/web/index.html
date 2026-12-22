@@ -29,6 +29,25 @@
   <div id="cooldown">VOID READY</div>
   <div id="loading">ENTERING THE ECLIPSE…</div>
 </main>
+<script>
+(() => {
+  const splash = document.getElementById('loading');
+  const report = (label, detail) => {
+    if (!splash) return;
+    splash.classList.remove('hide');
+    splash.style.whiteSpace = 'pre-wrap';
+    splash.style.padding = '28px';
+    splash.style.textAlign = 'center';
+    splash.style.lineHeight = '1.7';
+    splash.textContent = label + (detail ? '\\n' + String(detail).slice(0, 260) : '');
+  };
+  window.addEventListener('error', event => report('ECLIPSE STARTUP ERROR', event.message || event.type));
+  window.addEventListener('unhandledrejection', event => report('ECLIPSE ASSET / MODULE ERROR', event.reason?.message || event.reason));
+  setTimeout(() => {
+    if (!window.__ECLIPSE_BOOTED__) report('ECLIPSE DID NOT FINISH STARTING', 'Please take a screenshot of this message. Check your connection, then reload.');
+  }, 15000);
+})();
+</script>
 <script type="importmap">
 {
   "imports": {
