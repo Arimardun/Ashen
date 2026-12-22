@@ -83,7 +83,7 @@ func _build_environment() -> void:
     moon.light_color = Color(0.55, 0.58, 0.72)
     moon.light_energy = 0.9
     moon.shadow_enabled = true
-    moon.directional_shadow_max_distance = 34.0
+    moon.directional_shadow_max_distance = 30.0
     add_child(moon)
 
 func _mat(color: Color, metallic := 0.0, roughness := 0.85) -> StandardMaterial3D:
