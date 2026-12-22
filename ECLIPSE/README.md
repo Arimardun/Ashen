@@ -12,10 +12,11 @@ After the GitHub Pages deployment completes, open:
 
 https://arimardun.github.io/Ashen/
 
-The browser build uses Three.js from a CDN and supports mobile touch controls as well as keyboard play.
+The browser build uses Three.js from a CDN and supports mobile touch controls as well as keyboard play. It now uses a detailed castle courtyard, displaced terrain, 1K PBR surfaces, instanced ruined masonry/vegetation, and the imported hero locomotion/combat clips. Mobile rendering caps device pixel ratio at 1.25 and uses a single 1024px directional shadow map.
 
 ### Controls
-- Touch joystick or WASD / arrow keys: move
+- Touch joystick or WASD / arrow keys: walk
+- Hold RUN or Shift: sprint
 - ATTACK or Space: longsword attack
 - VOID or Q: rare area magic (18-second cooldown)
 - USE or E: interact with the altar
@@ -31,7 +32,7 @@ The assets in assets/ are CC0 1.0 models sourced from vibeassets.io:
 - Rigged hooded inquisitor with included animation clips for enemies
 - PBR longsword, wall torches and stone fireplace
 
-The hero knight is rigged but its source file currently has no published animation clips. Movement and combat remain functional, but a matching walk/run/attack animation set is still a required art milestone. The inquisitor has built-in idle and gesture/attack-like clips.
+The hero knight source is rigged without embedded clips. ECLIPSE now loads CC0 walk/run clips from a second 24-joint model with the same Mixamo-style rig signature, then shares the inquisitor's matching-rig idle and slash/attack clip with the hero. The sword also has a timed swing. These bindings are validated in the headless Godot startup job; final animation quality and retarget alignment still need visual testing on-device.
 
 ### Validation
 
@@ -41,3 +42,11 @@ GitHub Actions runs a headless Godot import and startup check on project changes
 
 - Medieval character, weapon and prop GLBs: vibeassets.io, CC0 1.0.
 - Modular Fort 01: Rico Cilliers / Poly Haven, CC0 1.0. Source: https://polyhaven.com/a/modular_fort_01.
+
+## Android rendering profile
+
+- Godot Mobile renderer (Vulkan-capable Android path).
+- 0.85 3D render scale and 2x MSAA to balance clarity and fill rate.
+- 2048 directional shadow map with a 30 m shadow distance; point lights do not cast shadows.
+- Environment and ground PBR maps are 1K; environment geometry uses instancing for repeated rubble and vegetation in the browser build.
+- Device-specific FPS, thermal behaviour and memory still need profiling on the target phone.
