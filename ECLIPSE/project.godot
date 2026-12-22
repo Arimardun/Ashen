@@ -8,13 +8,12 @@ run/main_scene="res://scenes/main.tscn"
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
-window/window_width_override=1280
-window/window_height_override=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 
 [rendering]
 ; Mobile renderer enables modern 3D features on supported Android Vulkan devices.
-; Keep a Compatibility fallback profile for devices without Vulkan support.
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
 textures/default_filters/use_nearest_mipmap_filter=false
