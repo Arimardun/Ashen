@@ -1,13 +1,56 @@
 extends CharacterBody3D
 class_name EclipseWraith
 
+const INQUISITOR_PATH := "res://assets/characters/hooded_inquisitor.glb"
+
 var health := 100
 var player: Node3D
 var attack_cooldown := 0.0
 var dead := false
+var animation_player: AnimationPlayer
+var visual_root: Node3D
+var idle_animation := ""
+var attack_animation := ""
 
 func _ready() -> void:
     add_to_group("enemies")
+    visual_root = Node3D.new()
+    visual_root.name = "VisualRoot"
+    add_child(visual_root)
+
+    var loaded_model := false
+    if ResourceLoader.exists(INQUISITOR_PATH):
+        var model_scene := load(INQUISITOR_PATH) as PackedScene
+        if model_scene != null:
+            var model := model_scene.instantiate() as Node3D
+            if model != null:
+                model.name = "InquisitorModel"
+                visual_root.add_child(model)
+                animation_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+                if animation_player != null:
+                    for animation_name in animation_player.get_animation_list():
+                        var lower_name := String(animation_name).to_lower()
+                        if idle_animation.is_empty() and lower_name.contains("idle"):
+                            idle_animation = String(animation_name)
+                        if attack_animation.is_empty() and (lower_name.contains("attack") or lower_name.contains("slash") or lower_name.contains("neck")):
+                            attack_animation = String(animation_name)
+                    if not idle_animation.is_empty():
+                        animation_player.play(idle_animation)
+                loaded_model = true
+
+    if not loaded_model:
+        _build_fallback_wraith()
+
+    var collider := CollisionShape3D.new()
+    var shape := CapsuleShape3D.new()
+    shape.radius = 0.42
+    shape.height = 1.9
+    collider.shape = shape
+    collider.position.y = 0.95
+    add_child(collider)
+    player = get_tree().get_first_node_in_group("player")
+
+func _build_fallback_wraith() -> void:
     var shell := MeshInstance3D.new()
     var mesh := CapsuleMesh.new()
     mesh.radius = 0.48
@@ -19,7 +62,7 @@ func _ready() -> void:
     material.emission_enabled = true
     material.emission = Color(0.18, 0.012, 0.045)
     shell.material_override = material
-    add_child(shell)
+    visual_root.add_child(shell)
 
     var eyes := MeshInstance3D.new()
     var eye_mesh := BoxMesh.new()
@@ -31,16 +74,7 @@ func _ready() -> void:
     eye_mat.emission_enabled = true
     eye_mat.emission = Color(0.9, 0.01, 0.025)
     eyes.material_override = eye_mat
-    add_child(eyes)
-
-    var collider := CollisionShape3D.new()
-    var shape := CapsuleShape3D.new()
-    shape.radius = 0.45
-    shape.height = 1.9
-    collider.shape = shape
-    collider.position.y = 0.95
-    add_child(collider)
-    player = get_tree().get_first_node_in_group("player")
+    visual_root.add_child(eyes)
 
 func _physics_process(delta: float) -> void:
     if dead:
@@ -60,6 +94,8 @@ func _physics_process(delta: float) -> void:
         velocity.z = move_toward(velocity.z, 0.0, 8.0 * delta)
         if attack_cooldown == 0.0:
             attack_cooldown = 1.7
+            if animation_player != null and not attack_animation.is_empty():
+                animation_player.play(attack_animation)
             player.take_damage(8)
     if not is_on_floor():
         velocity.y -= 22.0 * delta
