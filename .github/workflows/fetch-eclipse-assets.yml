@@ -1,0 +1,57 @@
+name: Fetch ECLIPSE CC0 assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ECLIPSE/scripts/**"
+      - "ECLIPSE/assets/asset_manifest.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out ECLIPSE
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download licensed GLB assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ECLIPSE/assets/characters ECLIPSE/assets/weapons ECLIPSE/assets/props
+          fetch_glb() {
+            local id="$1"
+            local target="$2"
+            echo "Downloading CC0 asset $id -> $target"
+            curl --fail --location --silent --show-error "https://vibeassets.io/download/$id" -o "$target"
+            magic="$(head -c 4 "$target" || true)"
+            if [ "$magic" != "glTF" ]; then
+              echo "Invalid GLB payload for $id"
+              file "$target" || true
+              exit 1
+            fi
+          }
+          fetch_glb "lvj49vzlzd" "ECLIPSE/assets/characters/royal_knight.glb"
+          fetch_glb "k6bdm27lba" "ECLIPSE/assets/characters/hooded_inquisitor.glb"
+          fetch_glb "i6qxdomxi0" "ECLIPSE/assets/weapons/realistic_longsword.glb"
+          fetch_glb "dpu20123ja" "ECLIPSE/assets/props/wall_torch.glb"
+          fetch_glb "bg43spfi4r" "ECLIPSE/assets/props/stone_fireplace.glb"
+
+      - name: Commit downloaded assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ECLIPSE/assets/characters/*.glb ECLIPSE/assets/weapons/*.glb ECLIPSE/assets/props/*.glb
+          if git diff --cached --quiet; then
+            echo "Assets already up to date."
+            exit 0
+          fi
+          git commit -m "Add CC0 knight, inquisitor and medieval props"
+          git push origin HEAD:main
