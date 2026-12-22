@@ -1,0 +1,46 @@
+{
+  "license": "CC0-1.0",
+  "source": "https://vibeassets.io",
+  "assets": [
+    {
+      "id": "lvj49vzlzd",
+      "file": "ECLIPSE/assets/characters/royal_knight.glb",
+      "role": "player_hero",
+      "rigged": true,
+      "animations": []
+    },
+    {
+      "id": "k6bdm27lba",
+      "file": "ECLIPSE/assets/characters/hooded_inquisitor.glb",
+      "role": "enemy",
+      "rigged": true,
+      "animations": [
+        "Idle_12",
+        "Idle_9",
+        "Scheming_Hand_Rub",
+        "Talk_with_Left_Hand_Raised",
+        "Neck_Slashing_Gesture",
+        "Finger_Wag_No",
+        "Shrug",
+        "Listening_Gesture",
+        "Gentlemans_Bow",
+        "Formal_Bow"
+      ]
+    },
+    {
+      "id": "i6qxdomxi0",
+      "file": "ECLIPSE/assets/weapons/realistic_longsword.glb",
+      "role": "weapon"
+    },
+    {
+      "id": "dpu20123ja",
+      "file": "ECLIPSE/assets/props/wall_torch.glb",
+      "role": "environment_prop"
+    },
+    {
+      "id": "bg43spfi4r",
+      "file": "ECLIPSE/assets/props/stone_fireplace.glb",
+      "role": "environment_prop"
+    }
+  ]
+}
