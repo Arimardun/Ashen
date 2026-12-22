@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08090d">
+<title>ECLIPSE — The Fallen Crown</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="game">
+  <div id="vignette"></div>
+  <header class="topbar">
+    <div class="brand">E C L I P S E</div>
+    <div class="vitality"><span>VITALITY</span><div class="bar"><i id="healthFill"></i></div><b id="healthText">100</b></div>
+  </header>
+  <div id="location">THE SUNLESS SANCTUARY</div>
+  <div id="message">THE RUINS REMEMBER YOUR BLOOD</div>
+  <div id="crosshair">✦</div>
+  <section class="controls">
+    <div id="joystick"><div id="stick"></div></div>
+    <div class="actions">
+      <button id="magic" class="action magic"><small>Q</small>VOID</button>
+      <button id="interact" class="action interact"><small>E</small>USE</button>
+      <button id="attack" class="action attack"><small>⚔</small>STRIKE</button>
+    </div>
+  </section>
+  <div id="cooldown">VOID READY</div>
+  <div id="loading">ENTERING THE ECLIPSE…</div>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
