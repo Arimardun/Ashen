@@ -73,6 +73,20 @@
       "role": "terrain_material",
       "license": "CC0-1.0",
       "resolution": "1k"
+    },
+    {
+      "id": "polyhaven:modular_fort_01",
+      "file": "ECLIPSE/assets/environment/modular_fort_01/fort.gltf",
+      "role": "castle_backdrop",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "author": "Rico Cilliers"
     }
+  ],
+  "credits": [
+    "Poly Haven: Modular Fort 01 by Rico Cilliers (CC0 1.0)",
+    "Poly Haven: Castle Wall Slates by Rob Tuytel (CC0 1.0)",
+    "Poly Haven: Rock Ground by Rob Tuytel (CC0 1.0)",
+    "vibeassets.io CC0 models and same-rig locomotion/combat clips"
   ]
 }
