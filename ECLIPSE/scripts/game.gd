@@ -27,14 +27,32 @@ func _build_environment() -> void:
     env.sky = sky
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color = Color(0.25, 0.28, 0.38)
-    env.ambient_light_energy = 0.55
+    env.ambient_light_energy = 0.38
+    # Elden Ring-inspired mood: deep blue-grey shadows, restrained crimson glow.
+    env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    env.tonemap_exposure = 1.0
+    env.tonemap_white = 5.0
+    env.fog_enabled = true
+    env.fog_light_color = Color(0.19, 0.16, 0.19)
+    env.fog_density = 0.012
+    env.fog_sun_scatter = 0.08
+    env.glow_enabled = true
+    env.glow_intensity = 0.55
+    env.glow_strength = 0.7
+    env.glow_bloom = 0.08
+    env.glow_hdr_threshold = 1.25
+    env.adjustment_enabled = true
+    env.adjustment_contrast = 1.12
+    env.adjustment_saturation = 0.78
     world.environment = env
     add_child(world)
 
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-48, -32, 0)
     sun.light_color = Color(0.55, 0.58, 0.72)
-    sun.light_energy = 0.65
+    sun.light_energy = 0.8
+    sun.shadow_enabled = true
+    sun.directional_shadow_max_distance = 48.0
     add_child(sun)
 
 func _mat(color: Color, metallic := 0.0, roughness := 0.85) -> StandardMaterial3D:
