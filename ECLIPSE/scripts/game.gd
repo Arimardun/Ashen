@@ -7,8 +7,10 @@ const FIREPLACE_PATH := "res://assets/props/stone_fireplace.glb"
 const FORT_PATH := "res://assets/environment/modular_fort_01/fort.gltf"
 const CASTLE_DIFFUSE := "res://assets/textures/castle_wall/castle_wall_diff.jpg"
 const CASTLE_NORMAL := "res://assets/textures/castle_wall/castle_wall_nor_gl.jpg"
+const CASTLE_ROUGH := "res://assets/textures/castle_wall/castle_wall_rough.jpg"
 const GROUND_DIFFUSE := "res://assets/textures/ground/rock_ground_diff.jpg"
 const GROUND_NORMAL := "res://assets/textures/ground/rock_ground_nor_gl.jpg"
+const GROUND_ROUGH := "res://assets/textures/ground/rock_ground_rough.jpg"
 
 var player: EclipsePlayer
 var health_label: Label
@@ -34,6 +36,8 @@ func _build_materials() -> void:
     if ResourceLoader.exists(CASTLE_NORMAL):
         stone_material.normal_enabled = true
         stone_material.normal_texture = load(CASTLE_NORMAL)
+    if ResourceLoader.exists(CASTLE_ROUGH):
+        stone_material.roughness_texture = load(CASTLE_ROUGH)
     ground_material = _mat(Color(0.62, 0.60, 0.57), 0.0, 1.0)
     if ResourceLoader.exists(GROUND_DIFFUSE):
         ground_material.albedo_texture = load(GROUND_DIFFUSE)
@@ -41,6 +45,8 @@ func _build_materials() -> void:
     if ResourceLoader.exists(GROUND_NORMAL):
         ground_material.normal_enabled = true
         ground_material.normal_texture = load(GROUND_NORMAL)
+    if ResourceLoader.exists(GROUND_ROUGH):
+        ground_material.roughness_texture = load(GROUND_ROUGH)
     bark_material = _mat(Color(0.17, 0.14, 0.13), 0.0, 1.0)
     for tint in [Color(0.31, 0.30, 0.30), Color(0.23, 0.23, 0.25), Color(0.38, 0.34, 0.31)]:
         rubble_materials.append(_mat(tint, 0.0, 0.96))
