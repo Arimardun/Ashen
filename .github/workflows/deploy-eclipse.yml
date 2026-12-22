@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'ECLIPSE/web/**'
+      - 'ECLIPSE/assets/**'
       - '.github/workflows/deploy-eclipse.yml'
   workflow_dispatch:
 permissions:
@@ -30,6 +31,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -R ECLIPSE/web/. _site/
+          cp -R ECLIPSE/assets _site/assets
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
