@@ -1,0 +1,22 @@
+name: Validate ECLIPSE Godot project
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ECLIPSE/**"
+      - ".github/workflows/validate-eclipse.yml"
+  workflow_dispatch:
+
+jobs:
+  import-and-parse:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.5.1
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+      - name: Import project resources and parse scripts
+        run: godot --headless --editor --path ECLIPSE --quit
+      - name: Launch project headlessly for startup validation
+        run: godot --headless --path ECLIPSE --quit-after 5
