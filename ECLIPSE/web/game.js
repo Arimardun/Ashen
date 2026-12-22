@@ -128,6 +128,14 @@ loader.load('./assets/props/stone_fireplace.glb',gltf=>{
   const prop=gltf.scene.clone(true);
   prop.position.set(-12.5,0,-14);prop.scale.setScalar(.85);scene.add(prop);
 },undefined,error=>console.warn('Fireplace prop unavailable.',error));
+loader.load('./assets/environment/modular_fort_01/fort.gltf',gltf=>{
+  const fort=gltf.scene;
+  fort.scale.setScalar(.5);
+  fort.position.set(0,-.1,-32);
+  fort.rotation.y=Math.PI;
+  fort.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true}});
+  scene.add(fort);
+},undefined,error=>console.warn('Poly Haven fort unavailable; using procedural ruins.',error));
 
 const state={health:100,attackCD:0,magicCD:0,moveX:0,moveY:0,attackFlash:0,dead:false};
 const healthFill=document.querySelector('#healthFill'),healthText=document.querySelector('#healthText'),message=document.querySelector('#message'),cooldown=document.querySelector('#cooldown');
