@@ -1,26 +1,26 @@
 # ECLIPSE
 
-A dark-fantasy third-person action RPG prototype built with Godot 4 and GDScript.
+A dark-fantasy third-person action RPG. The original Godot prototype is preserved in this folder, and a separate browser-based 3D prototype is available in web/.
 
-## Open the project
-1. Download this repository as a ZIP, or clone it.
-2. In Godot Project Manager, choose **Import**.
-3. Select the `ECLIPSE/project.godot` file.
-4. Open the project and press **Run Project**.
+## Play the browser prototype
+After the GitHub Pages deployment workflow completes, open:
 
-## Prototype controls
-- WASD / arrow keys: move
-- Space: longsword attack
-- Q: rare Void magic (18-second cooldown)
-- E: interact
-- On-screen buttons: touch controls
+https://arimardun.github.io/Ashen/
 
-## Current milestone
-- Procedural dark-ruin arena
-- Royal-style armor and longsword placeholder meshes
-- Third-person camera
-- Three pursuing wraith enemies
-- Melee combat, enemy damage and rare area magic
-- Basic touch HUD
+The browser build is authored in web/ and uses Three.js from a CDN. It is designed for mobile touch screens as well as keyboard play.
 
-This is a greybox first playable. Replace procedural meshes with production character, environment, animation and audio assets in later milestones.
+## Browser controls
+- Touch joystick or WASD / arrow keys: move
+- STRIKE or Space: longsword attack
+- VOID or Q: rare area magic (18-second cooldown)
+- USE or E: interact with the altar
+
+## Current browser milestone
+- Third-person 3D camera and mobile controls
+- Royal-armored protagonist with longsword
+- Dark ruined sanctuary, altar and red crystal
+- Three pursuing wraiths
+- Melee combat, enemy health, player vitality and rare Void pulse
+
+## Original Godot prototype
+The Godot project remains available at project.godot with its scenes and GDScript under scenes/ and scripts/. It has not been replaced by the browser build.
