@@ -113,7 +113,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
  let mx=state.moveX+kx,my=state.moveY+ky;const len=Math.hypot(mx,my);if(len>1){mx/=len;my/=len}
  const moving=Math.hypot(mx,my)>.12;
- if(moving&&!state.dead){const forward=new THREE.Vector3(mx,0,-my);hero.position.addScaledVector(forward,dt*4.25);hero.position.x=THREE.MathUtils.clamp(hero.position.x,-17,17);hero.position.z=THREE.MathUtils.clamp(hero.position.z,-17,17);hero.rotation.y=Math.atan2(-forward.x,-forward.z)}
+ if(moving&&!state.dead){const forward=new THREE.Vector3(mx,0,my);hero.position.addScaledVector(forward,dt*4.25);hero.position.x=THREE.MathUtils.clamp(hero.position.x,-17,17);hero.position.z=THREE.MathUtils.clamp(hero.position.z,-17,17);hero.rotation.y=Math.atan2(-forward.x,-forward.z)}
  // restrained breathing / movement bob
  torso.position.y=1.35+(moving?Math.sin(elapsed*12)*.035:Math.sin(elapsed*2)*.012);
  cape.rotation.x=-.08+Math.sin(elapsed*4)*.035;
