@@ -81,7 +81,8 @@ jobs:
           if not gltf_files:
               raise RuntimeError("Poly Haven API did not return a glTF scene file")
           import shutil
-          if gltf_files[0] != base / "fort.gltf":\n    shutil.copy2(gltf_files[0], base / "fort.gltf")
+          if gltf_files[0] != base / "fort.gltf":
+    shutil.copy2(gltf_files[0], base / "fort.gltf")
           PY
 
       - name: Download 1K CC0 castle and ground texture maps
