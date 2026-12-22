@@ -6,10 +6,15 @@ signal status_changed(message: String)
 
 const MOVE_SPEED := 5.0
 const ATTACK_DAMAGE := 35
+const KNIGHT_PATH := "res://assets/characters/royal_knight.glb"
+const SWORD_PATH := "res://assets/weapons/realistic_longsword.glb"
+
 var health := 100
 var attack_timer := 0.0
 var magic_timer := 0.0
 var sword: Node3D
+var visual_root: Node3D
+var imported_knight := false
 
 func _ready() -> void:
     _make_visual()
@@ -36,6 +41,51 @@ func _register_input() -> void:
             InputMap.action_add_event(action, key)
 
 func _make_visual() -> void:
+    visual_root = Node3D.new()
+    visual_root.name = "VisualRoot"
+    add_child(visual_root)
+
+    var collider := CollisionShape3D.new()
+    var capsule := CapsuleShape3D.new()
+    capsule.radius = 0.38
+    capsule.height = 1.95
+    collider.shape = capsule
+    collider.position.y = 0.98
+    add_child(collider)
+
+    if ResourceLoader.exists(KNIGHT_PATH):
+        var knight_scene := load(KNIGHT_PATH) as PackedScene
+        if knight_scene != null:
+            var knight := knight_scene.instantiate() as Node3D
+            if knight != null:
+                knight.name = "RoyalKnight"
+                knight.scale = Vector3.ONE
+                visual_root.add_child(knight)
+                imported_knight = true
+                _add_realistic_weapon()
+                return
+
+    _build_fallback_knight()
+
+func _add_realistic_weapon() -> void:
+    sword = Node3D.new()
+    sword.name = "LongswordPivot"
+    sword.position = Vector3(0.78, 1.05, 0.0)
+    visual_root.add_child(sword)
+
+    if ResourceLoader.exists(SWORD_PATH):
+        var sword_scene := load(SWORD_PATH) as PackedScene
+        if sword_scene != null:
+            var weapon := sword_scene.instantiate() as Node3D
+            if weapon != null:
+                weapon.scale = Vector3(0.78, 0.78, 0.78)
+                weapon.position = Vector3(0.0, 0.12, 0.0)
+                sword.add_child(weapon)
+                return
+
+    _add_simple_weapon()
+
+func _build_fallback_knight() -> void:
     var armor := StandardMaterial3D.new()
     armor.albedo_color = Color(0.24, 0.27, 0.34)
     armor.metallic = 0.72
@@ -48,7 +98,7 @@ func _make_visual() -> void:
     torso.mesh = torso_mesh
     torso.position.y = 1.05
     torso.material_override = armor
-    add_child(torso)
+    visual_root.add_child(torso)
 
     var helmet := MeshInstance3D.new()
     var helmet_mesh := SphereMesh.new()
@@ -57,7 +107,7 @@ func _make_visual() -> void:
     helmet.mesh = helmet_mesh
     helmet.position.y = 1.92
     helmet.material_override = armor
-    add_child(helmet)
+    visual_root.add_child(helmet)
 
     var gold := StandardMaterial3D.new()
     gold.albedo_color = Color(0.62, 0.46, 0.19)
@@ -68,7 +118,7 @@ func _make_visual() -> void:
     crest.mesh = crest_mesh
     crest.position = Vector3(0, 2.27, 0)
     crest.material_override = gold
-    add_child(crest)
+    visual_root.add_child(crest)
 
     var legs := MeshInstance3D.new()
     var legs_mesh := BoxMesh.new()
@@ -76,19 +126,27 @@ func _make_visual() -> void:
     legs.mesh = legs_mesh
     legs.position.y = 0.38
     legs.material_override = armor
-    add_child(legs)
+    visual_root.add_child(legs)
 
+    _add_simple_weapon()
+
+func _add_simple_weapon() -> void:
     sword = Node3D.new()
     sword.position = Vector3(0.58, 0.95, -0.08)
-    add_child(sword)
+    visual_root.add_child(sword)
+    var gold := StandardMaterial3D.new()
+    gold.albedo_color = Color(0.62, 0.46, 0.19)
+    gold.metallic = 0.8
     var blade := MeshInstance3D.new()
     var blade_mesh := BoxMesh.new()
     blade_mesh.size = Vector3(0.09, 1.0, 0.045)
     blade.mesh = blade_mesh
     blade.position.y = 0.62
-    blade.material_override = StandardMaterial3D.new()
-    blade.material_override.albedo_color = Color(0.72, 0.78, 0.86)
-    blade.material_override.metallic = 0.95
+    var steel := StandardMaterial3D.new()
+    steel.albedo_color = Color(0.72, 0.78, 0.86)
+    steel.metallic = 0.95
+    steel.roughness = 0.22
+    blade.material_override = steel
     sword.add_child(blade)
     var guard := MeshInstance3D.new()
     var guard_mesh := BoxMesh.new()
@@ -97,14 +155,6 @@ func _make_visual() -> void:
     guard.position.y = 0.15
     guard.material_override = gold
     sword.add_child(guard)
-
-    var collider := CollisionShape3D.new()
-    var capsule := CapsuleShape3D.new()
-    capsule.radius = 0.4
-    capsule.height = 2.0
-    collider.shape = capsule
-    collider.position.y = 1.0
-    add_child(collider)
 
 func _make_camera() -> void:
     var pivot := Node3D.new()
@@ -134,6 +184,12 @@ func _physics_process(delta: float) -> void:
         rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 10.0 * delta)
     move_and_slide()
 
+    if visual_root != null:
+        var moving := Vector2(velocity.x, velocity.z).length() > 0.3
+        var t := float(Time.get_ticks_msec()) * 0.001
+        visual_root.position.y = sin(t * 10.0) * 0.025 if moving else sin(t * 1.8) * 0.008
+        visual_root.rotation.z = lerpf(visual_root.rotation.z, -direction.x * 0.045 if moving else 0.0, delta * 6.0)
+
     if Input.is_action_just_pressed("attack"):
         attack()
     if Input.is_action_just_pressed("magic"):
@@ -146,10 +202,11 @@ func attack() -> void:
         return
     attack_timer = 0.65
     status_changed.emit("LONGSWORD STRIKE")
-    var tween := create_tween()
-    sword.rotation.z = 0.0
-    tween.tween_property(sword, "rotation:z", -1.25, 0.12)
-    tween.tween_property(sword, "rotation:z", 0.0, 0.2)
+    if sword != null:
+        var tween := create_tween()
+        sword.rotation.z = 0.0
+        tween.tween_property(sword, "rotation:z", -1.25, 0.12)
+        tween.tween_property(sword, "rotation:z", 0.0, 0.2)
     for enemy in get_tree().get_nodes_in_group("enemies"):
         if is_instance_valid(enemy):
             var offset: Vector3 = enemy.global_position - global_position
