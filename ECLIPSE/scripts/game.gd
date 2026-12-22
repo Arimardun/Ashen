@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const ENEMY_SCRIPT = preload("res://scripts/enemy.gd")
 const TORCH_PATH := "res://assets/props/wall_torch.glb"
 const FIREPLACE_PATH := "res://assets/props/stone_fireplace.glb"
+const FORT_PATH := "res://assets/environment/modular_fort_01/fort.gltf"
 
 var player: EclipsePlayer
 var health_label: Label
@@ -135,6 +136,7 @@ func _build_arena() -> void:
     _add_imported_prop(TORCH_PATH, Vector3(-16.8, 2.0, 8.0), 1.0, 90.0)
     _add_imported_prop(TORCH_PATH, Vector3(16.8, 2.0, 8.0), 1.0, -90.0)
     _add_imported_prop(FIREPLACE_PATH, Vector3(-12.5, 0.0, -14.0), 0.85, 0.0)
+    _add_imported_prop(FORT_PATH, Vector3(0.0, -0.1, -32.0), 0.5, 180.0)
 
     for pos in [Vector3(-16.0, 3.0, -8.0), Vector3(16.0, 3.0, -8.0), Vector3(-16.0, 3.0, 8.0), Vector3(16.0, 3.0, 8.0)]:
         var torch_light := OmniLight3D.new()
