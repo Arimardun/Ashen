@@ -51,7 +51,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p ECLIPSE/assets/environment/modular_fort_01
+          mkdir -p ECLIPSE/assets/environment/ ECLIPSE/assets/textures/modular_fort_01
           python3 - <<'PY'
           import hashlib, json, pathlib, urllib.request, urllib.parse
           base = pathlib.Path("ECLIPSE/assets/environment/modular_fort_01")
@@ -83,6 +83,19 @@ jobs:
           import shutil
           shutil.copy2(gltf_files[0], base / "fort.gltf")
           PY
+
+      - name: Download 1K CC0 castle and ground texture maps
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ECLIPSE/assets/textures/castle_wall ECLIPSE/assets/textures/ground
+          for map in diff nor_gl rough; do
+            curl --fail --location --silent --show-error "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/castle_wall_slates/castle_wall_slates_${map}_1k.jpg" -o "ECLIPSE/assets/textures/castle_wall/castle_wall_${map}.jpg"
+          done
+          for map in diff nor_gl rough; do
+            curl --fail --location --silent --show-error "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_ground/rock_ground_${map}_1k.jpg" -o "ECLIPSE/assets/textures/ground/rock_ground_${map}.jpg"
+          done
+          file ECLIPSE/assets/textures/castle_wall/*.jpg ECLIPSE/assets/textures/ground/*.jpg
 
       - name: Commit downloaded assets
         run: |
