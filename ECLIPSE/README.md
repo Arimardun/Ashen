@@ -36,3 +36,8 @@ The hero knight is rigged but its source file currently has no published animati
 ### Validation
 
 GitHub Actions runs a headless Godot import and startup check on project changes. The target Android phone still needs an on-device test for rendering quality, import time, memory use and frame rate.
+
+## Asset credits
+
+- Medieval character, weapon and prop GLBs: vibeassets.io, CC0 1.0.
+- Modular Fort 01: Rico Cilliers / Poly Haven, CC0 1.0. Source: https://polyhaven.com/a/modular_fort_01.
