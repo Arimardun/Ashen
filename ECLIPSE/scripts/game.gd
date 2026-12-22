@@ -2,6 +2,9 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const ENEMY_SCRIPT = preload("res://scripts/enemy.gd")
+const TORCH_PATH := "res://assets/props/wall_torch.glb"
+const FIREPLACE_PATH := "res://assets/props/stone_fireplace.glb"
+
 var player: EclipsePlayer
 var health_label: Label
 var status_label: Label
@@ -28,32 +31,31 @@ func _build_environment() -> void:
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color = Color(0.25, 0.28, 0.38)
     env.ambient_light_energy = 0.38
-    # Elden Ring-inspired mood: deep blue-grey shadows, restrained crimson glow.
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     env.tonemap_exposure = 1.0
     env.tonemap_white = 5.0
     env.fog_enabled = true
     env.fog_light_color = Color(0.19, 0.16, 0.19)
-    env.fog_density = 0.012
+    env.fog_density = 0.009
     env.fog_sun_scatter = 0.08
     env.glow_enabled = true
-    env.glow_intensity = 0.55
-    env.glow_strength = 0.7
-    env.glow_bloom = 0.08
-    env.glow_hdr_threshold = 1.25
+    env.glow_intensity = 0.45
+    env.glow_strength = 0.65
+    env.glow_bloom = 0.06
+    env.glow_hdr_threshold = 1.3
     env.adjustment_enabled = true
     env.adjustment_contrast = 1.12
-    env.adjustment_saturation = 0.78
+    env.adjustment_saturation = 0.76
     world.environment = env
     add_child(world)
 
-    var sun := DirectionalLight3D.new()
-    sun.rotation_degrees = Vector3(-48, -32, 0)
-    sun.light_color = Color(0.55, 0.58, 0.72)
-    sun.light_energy = 0.8
-    sun.shadow_enabled = true
-    sun.directional_shadow_max_distance = 48.0
-    add_child(sun)
+    var moon := DirectionalLight3D.new()
+    moon.rotation_degrees = Vector3(-48, -32, 0)
+    moon.light_color = Color(0.55, 0.58, 0.72)
+    moon.light_energy = 0.85
+    moon.shadow_enabled = true
+    moon.directional_shadow_max_distance = 42.0
+    add_child(moon)
 
 func _mat(color: Color, metallic := 0.0, roughness := 0.85) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
@@ -81,6 +83,20 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, solid := tr
         parent.add_child(body)
     else:
         parent.add_child(mesh_instance)
+
+func _add_imported_prop(path: String, pos: Vector3, scale_value: float, yaw_degrees: float) -> void:
+    if not ResourceLoader.exists(path):
+        return
+    var packed := load(path) as PackedScene
+    if packed == null:
+        return
+    var prop := packed.instantiate() as Node3D
+    if prop == null:
+        return
+    prop.position = pos
+    prop.scale = Vector3.ONE * scale_value
+    prop.rotation_degrees.y = yaw_degrees
+    add_child(prop)
 
 func _build_arena() -> void:
     _box(self, Vector3(42, 1, 42), Vector3(0, -0.55, 0), Color(0.105, 0.105, 0.13))
@@ -112,6 +128,21 @@ func _build_arena() -> void:
     glow.light_energy = 2.0
     glow.omni_range = 8.0
     altar.add_child(glow)
+
+    # Imported, licensed props break up the greybox walls and give the ruins a lived-in scale.
+    _add_imported_prop(TORCH_PATH, Vector3(-16.8, 2.0, -8.0), 1.0, 90.0)
+    _add_imported_prop(TORCH_PATH, Vector3(16.8, 2.0, -8.0), 1.0, -90.0)
+    _add_imported_prop(TORCH_PATH, Vector3(-16.8, 2.0, 8.0), 1.0, 90.0)
+    _add_imported_prop(TORCH_PATH, Vector3(16.8, 2.0, 8.0), 1.0, -90.0)
+    _add_imported_prop(FIREPLACE_PATH, Vector3(-12.5, 0.0, -14.0), 0.85, 0.0)
+
+    for pos in [Vector3(-16.0, 3.0, -8.0), Vector3(16.0, 3.0, -8.0), Vector3(-16.0, 3.0, 8.0), Vector3(16.0, 3.0, 8.0)]:
+        var torch_light := OmniLight3D.new()
+        torch_light.position = pos
+        torch_light.light_color = Color(0.82, 0.34, 0.15)
+        torch_light.light_energy = 1.2
+        torch_light.omni_range = 7.0
+        add_child(torch_light)
 
 func _spawn_player() -> void:
     player = PLAYER_SCRIPT.new()
