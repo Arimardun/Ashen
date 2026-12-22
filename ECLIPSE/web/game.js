@@ -84,7 +84,7 @@ for(const [x,z] of [[-18,-18],[18,-18],[-18,18],[18,18]]){
 const rubblePositions=[];
 for(let i=0;i<58;i++){const side=i%2?-1:1,x=side*(11.5+(i%5)*.8),z=-15+(i*.57)%29;
  rubblePositions.push({x,y:.2+(i%3)*.12,z,yaw:i*.31,sx:.65+(i%3)*.22,sy:.45+(i%2)*.25,sz:.65+(i%2)*.18})}
-instancedBoxes(new THREE.DodecahedronGeometry(1,0),i=>i,rubblePositions);
+instancedBoxes(new THREE.DodecahedronGeometry(1,0),edge,rubblePositions);
 for(let i=0;i<18;i++){const z=10-i*1.15,x=Math.sin(i*.72)*.32;const slab=box(scene,2.5+(i%3)*.25,.16,.92,x,.04,z,edge,false);slab.rotation.y=(i%2)*.035}
 const rockPositions=[];
 for(let i=0;i<32;i++){const x=-15+(i*7)%30,z=-16+(i*11)%32;if(Math.abs(x)<3&&z>-12&&z<11)continue;rockPositions.push({x,y:.08,z,yaw:i*.7,sx:.3+(i%4)*.12,sy:.24+(i%3)*.1,sz:.32+(i%4)*.09})}
@@ -152,6 +152,7 @@ function setHeroAnimation(kind,loop=true){
 loader.load('./assets/characters/royal_knight.glb',gltf=>{
   hero.children.forEach(child=>{if(child!==sword&&child!==importedHeroRoot)child.visible=false});
   heroModel=gltf.scene;heroModel.scale.setScalar(1);heroModel.rotation.y=Math.PI;importedHeroRoot.add(heroModel);
+  if(heroMixer===null)heroMixer=new THREE.AnimationMixer(heroModel);
   if(heroClips.idle)setHeroAnimation('idle');
 },undefined,error=>console.warn('Royal knight asset unavailable; using fallback hero.',error));
 loader.load('./assets/characters/knight_motion_source.glb',gltf=>{
@@ -215,7 +216,7 @@ const healthFill=document.querySelector('#healthFill'),healthText=document.query
 let msgTimer=0;
 function say(t){message.textContent=t;msgTimer=2.4}
 function damageHero(n){if(state.dead)return;state.health=Math.max(0,state.health-n);healthFill.style.width=state.health+'%';healthText.textContent=state.health;if(state.health<=0){state.dead=true;say('THE CROWN FALLS — THE REALM CLAIMS YOU')}else say('THE WRAITHS FEED ON YOUR LIGHT')}
-function strike(){if(state.dead||state.attackCD>0)return;state.attackCD=.72;state.attackFlash=.34;say('ROYAL LONGSWORD — EXECUTE');if(heroClips.attack)setHeroAnimation('attack',false);
+function strike(){if(state.dead||state.attackCD>0)return;state.attackCD=.72;state.attackFlash=.9;say('ROYAL LONGSWORD — EXECUTE');if(heroClips.attack)setHeroAnimation('attack',false);
  sword.rotation.x=-1.35;setTimeout(()=>{sword.rotation.x=0},170);
  for(const e of enemies){if(!e.alive)continue;const d=e.g.position.clone().sub(hero.position);if(d.length()<3.5&&d.normalize().dot(new THREE.Vector3(0,0,-1).applyQuaternion(hero.quaternion))>.05){hurtEnemy(e,42)}}
 }
