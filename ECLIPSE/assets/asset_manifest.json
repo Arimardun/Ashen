@@ -41,6 +41,13 @@
       "id": "bg43spfi4r",
       "file": "ECLIPSE/assets/props/stone_fireplace.glb",
       "role": "environment_prop"
+    },
+    {
+      "id": "polyhaven:modular_fort_01",
+      "file": "ECLIPSE/assets/environment/modular_fort_01/*.gltf and dependencies",
+      "role": "distant_weathered_stone_fortress",
+      "license": "CC0-1.0",
+      "resolution": "1k"
     }
   ]
 }
