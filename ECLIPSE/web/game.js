@@ -1,6 +1,10 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+import { clone as cloneSkeleton } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 
 const root=document.querySelector('#game');
+const loader=new GLTFLoader();
+const mixers=[];
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x080a12);
 scene.fog=new THREE.FogExp2(0x090a12,.027);
@@ -57,7 +61,8 @@ box(hero,.46,.1,.14,0,2.03,-.29,gold);
 const visor=box(hero,.42,.075,.06,0,2.08,-.57,mat(0x090d15,.3,.4,0x4a0d20));
 const crest=cylinder(hero,.055,.13,.5,0,2.48,0,gold,5);crest.rotation.x=.15;
 const cape=box(hero,.78,1.25,.1,0,1.1,.34,cloth);cape.rotation.x=-.08;
-const sword=new THREE.Group();sword.position.set(.7,1.05,-.05);hero.add(sword);
+let sword=new THREE.Group();sword.position.set(.7,1.05,-.05);hero.add(sword);
+const importedHeroRoot=new THREE.Group();hero.add(importedHeroRoot);
 const blade=box(sword,.105,1.12,.07,0,.66,0,steel);blade.rotation.z=-.04;
 const fuller=box(sword,.018,.84,.075,0,.69,-.041,mat(0x3b4859,.3,.8));
 box(sword,.43,.085,.13,0,.14,0,gold);
@@ -75,6 +80,54 @@ function spawnWraith(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.
  enemies.push({g,hp:100,cd:Math.random(),alive:true,phase:Math.random()*6});
 }
 spawnWraith(-7,-3);spawnWraith(7,-5);spawnWraith(0,-17);
+
+// Replace the greybox hero with the CC0 Gothic plate knight and the placeholder blade
+// with a physically based longsword. The original meshes remain as a safe fallback.
+loader.load('./assets/characters/royal_knight.glb',gltf=>{
+  hero.children.forEach(child=>{if(child!==sword&&child!==importedHeroRoot)child.visible=false});
+  const model=gltf.scene;
+  model.scale.setScalar(1);
+  model.rotation.y=Math.PI;
+  importedHeroRoot.add(model);
+},undefined,error=>console.warn('Royal knight asset unavailable; using fallback hero.',error));
+loader.load('./assets/weapons/realistic_longsword.glb',gltf=>{
+  sword.clear();
+  const weapon=gltf.scene;
+  weapon.scale.setScalar(.78);
+  weapon.position.set(0,.18,0);
+  sword.add(weapon);
+},undefined,error=>console.warn('Longsword asset unavailable; using fallback weapon.',error));
+
+// Replace the wraith placeholders with rigged, animated dark inquisitors.
+loader.load('./assets/characters/hooded_inquisitor.glb',gltf=>{
+  for(const e of enemies){
+    e.g.children.forEach(child=>{if(child.type!=='PointLight')child.visible=false});
+    const model=cloneSkeleton(gltf.scene);
+    model.scale.setScalar(1);
+    model.rotation.y=Math.PI;
+    e.g.add(model);
+    const mixer=new THREE.AnimationMixer(model);
+    const idle=gltf.animations.find(a=>a.name.toLowerCase().includes('idle'));
+    const attack=gltf.animations.find(a=>/neck|slash|attack/i.test(a.name));
+    if(idle)mixer.clipAction(idle).play();
+    e.mixer=mixer;e.attackClip=attack;e.idleClip=idle;
+    mixers.push(mixer);
+  }
+},undefined,error=>console.warn('Inquisitor asset unavailable; using fallback wraiths.',error));
+
+// Dress the sanctuary with scanned-style medieval props and warm practical lights.
+loader.load('./assets/props/wall_torch.glb',gltf=>{
+  for(const [x,z,yaw] of [[-16.8,-8,Math.PI/2],[16.8,-8,-Math.PI/2],[-16.8,8,Math.PI/2],[16.8,8,-Math.PI/2]]){
+    const prop=gltf.scene.clone(true);
+    prop.position.set(x,2,z);prop.rotation.y=yaw;scene.add(prop);
+    const light=new THREE.PointLight(0x9a3e1d,5,8,2);
+    light.position.set(x,3,z);scene.add(light);
+  }
+},undefined,error=>console.warn('Torch prop unavailable.',error));
+loader.load('./assets/props/stone_fireplace.glb',gltf=>{
+  const prop=gltf.scene.clone(true);
+  prop.position.set(-12.5,0,-14);prop.scale.setScalar(.85);scene.add(prop);
+},undefined,error=>console.warn('Fireplace prop unavailable.',error));
 
 const state={health:100,attackCD:0,magicCD:0,moveX:0,moveY:0,attackFlash:0,dead:false};
 const healthFill=document.querySelector('#healthFill'),healthText=document.querySelector('#healthText'),message=document.querySelector('#message'),cooldown=document.querySelector('#cooldown');
@@ -118,10 +171,12 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  torso.position.y=1.35+(moving?Math.sin(elapsed*12)*.035:Math.sin(elapsed*2)*.012);
  cape.rotation.x=-.08+Math.sin(elapsed*4)*.035;
  crystal.rotation.y+=dt*.55;crystal.position.y=2.1+Math.sin(elapsed*1.8)*.13;crystalRing.rotation.z+=dt*.18;redLight.intensity=35+Math.sin(elapsed*2)*5;
- for(const e of enemies){if(!e.alive)continue;e.phase+=dt;const d=hero.position.clone().sub(e.g.position);const dist=d.length();if(dist>1.65){d.normalize();e.g.position.addScaledVector(d,dt*1.55);e.g.rotation.y=Math.atan2(-d.x,-d.z)}else if(e.cd<=0){e.cd=1.65;damageHero(8)}else e.cd-=dt;e.g.position.y=Math.sin(e.phase*2)*.09}
+ for(const e of enemies){if(!e.alive)continue;e.phase+=dt;const d=hero.position.clone().sub(e.g.position);const dist=d.length();if(dist>1.65){d.normalize();e.g.position.addScaledVector(d,dt*1.55);e.g.rotation.y=Math.atan2(-d.x,-d.z)}else if(e.cd<=0){e.cd=1.65;if(e.mixer&&e.attackClip){e.mixer.stopAllAction();e.mixer.clipAction(e.attackClip).reset().play()}damageHero(8)}else e.cd-=dt;e.g.position.y=Math.sin(e.phase*2)*.035}
  const target=new THREE.Vector3(hero.position.x,hero.position.y+2.5,hero.position.z+6.6);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(hero.position.x,1.25,hero.position.z-2.2);
  cooldown.textContent=state.magicCD>0?'VOID REFORMS · '+Math.ceil(state.magicCD)+'s':'VOID READY';
  if(msgTimer>0)msgTimer-=dt;else if(!state.dead&&enemies.some(e=>e.alive))message.textContent='THE WRAITHS HUNT THE LAST HEIR';
+ for(const mixer of mixers)mixer.update(dt);
+ importedHeroRoot.position.y=moving?Math.sin(elapsed*10)*.025:Math.sin(elapsed*1.8)*.008;
  renderer.render(scene,camera)}
 animate();
 setTimeout(()=>document.querySelector('#loading').classList.add('hide'),900);
