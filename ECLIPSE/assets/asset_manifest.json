@@ -43,13 +43,6 @@
       "role": "environment_prop"
     },
     {
-      "id": "polyhaven:modular_fort_01",
-      "file": "ECLIPSE/assets/environment/modular_fort_01/*.gltf and dependencies",
-      "role": "distant_weathered_stone_fortress",
-      "license": "CC0-1.0",
-      "resolution": "1k"
-    },
-    {
       "id": "zpepqtthci?combined=1",
       "file": "ECLIPSE/assets/characters/knight_motion_source.glb",
       "role": "animation_source_for_existing_royal_knight",
